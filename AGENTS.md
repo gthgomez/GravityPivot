@@ -18,6 +18,7 @@
 ## Verification Gates
 
 Never mark work complete without running the canonical gate:
+
 ```
 npm run verify      # format, lint, typecheck, covered tests, and production build
 npm run test:browser # Chromium, mobile emulation, and WebKit production journeys
@@ -37,6 +38,7 @@ All world-space drawing happens inside a single `ctx.save() / ctx.translate(came
 ### 2. Screen Shake Placement
 
 Shake offsets are added **inside** the camera translate call, not outside it:
+
 ```ts
 // ✅ Correct — overlays rendered after restore() stay stable
 ctx.translate(cameraOffsetX + shakeX, shakeY);
@@ -47,6 +49,7 @@ Placing shake outside the `ctx.save()` block will shake HUD elements and DOM ove
 ### 3. Floating Score Texts — Screen Space Only
 
 Convert world-position events to screen coordinates at spawn time:
+
 ```ts
 // worldX → screenX conversion before spawning
 renderer.spawnFloatingText(worldX + cameraOffsetX, worldY, '+150', '#fbbf24');
@@ -60,6 +63,7 @@ Whenever the spark position teleports (sector leap, `initializeLevel()`), immedi
 ### 5. Wall Bounce Velocity Recovery
 
 After a wall collision resolves (shield damage absorbed), always restore positive forward velocity before releasing physics:
+
 ```ts
 spark.vx = config.baseSpeed;
 spark.vy = 0;
@@ -77,6 +81,7 @@ Store which items are owned by ID. Store which item is active by ID. Never deriv
 ### 7. Shared Cost Formulas — Single Source of Truth
 
 Define upgrade cost functions once in `constants.ts` and import everywhere:
+
 ```ts
 export function upgradeCost(baseCost: number, currentLevel: number): number {
   return Math.floor(baseCost * Math.pow(1.5, currentLevel - 1));
