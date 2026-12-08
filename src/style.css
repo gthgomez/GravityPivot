@@ -335,6 +335,10 @@ canvas#game-canvas:focus-visible {
   transition: opacity 0.3s ease;
 }
 
+.launch-overlay[aria-hidden="true"] {
+  display: none;
+}
+
 .pause-overlay {
   inset: 1rem;
   border-radius: 1rem;

@@ -70,10 +70,10 @@ test('Space on a focused launch button keeps native button activation', async ({
   await page.goto('/');
   await page.locator('#btn-daily-launch').focus();
   await page.keyboard.press('Space');
-  await expect(page.locator('#launch-prompt-overlay')).toHaveCSS(
-    'opacity',
-    '0',
-  );
+  const launchOverlay = page.locator('#launch-prompt-overlay');
+  await expect(launchOverlay).toHaveAttribute('aria-hidden', 'true');
+  await expect(launchOverlay).toBeHidden();
+  await expect(launchOverlay).toHaveCSS('opacity', '0');
   await expect(page.locator('#game-status')).toHaveText(
     'Daily challenge started.',
   );
