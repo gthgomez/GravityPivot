@@ -162,14 +162,11 @@ test('synthetic visibility events pause and resume only on explicit action', asy
   await expect(page.locator('#pause-overlay')).toHaveCSS('opacity', '1');
   await expect(page.locator('#metric-log')).toContainText('Tether decoupled.');
   await page.keyboard.up('Space');
-  const pausedProgress = await page
-    .locator('#sector-hud-bar')
-    .getAttribute('style');
+  // Pausing before the first progress update legitimately leaves style absent.
+  const progress = page.locator('#sector-hud-bar');
+  const pausedProgress = await progress.getAttribute('style');
   await page.waitForTimeout(250);
-  await expect(page.locator('#sector-hud-bar')).toHaveAttribute(
-    'style',
-    pausedProgress ?? '',
-  );
+  expect(await progress.getAttribute('style')).toBe(pausedProgress);
 
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', {
@@ -179,10 +176,7 @@ test('synthetic visibility events pause and resume only on explicit action', asy
     document.dispatchEvent(new Event('visibilitychange'));
   });
   await expect(page.locator('#pause-overlay')).toHaveCSS('opacity', '1');
-  await expect(page.locator('#sector-hud-bar')).toHaveAttribute(
-    'style',
-    pausedProgress ?? '',
-  );
+  expect(await progress.getAttribute('style')).toBe(pausedProgress);
   await page.getByRole('button', { name: 'Resume Flight Control' }).click();
   await expect(page.locator('#pause-overlay')).toHaveCSS('opacity', '0');
   await expect
