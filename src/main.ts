@@ -701,3 +701,37 @@ window.addEventListener('DOMContentLoaded', () => {
   // Start precision loop
   requestAnimationFrame(gameLoop);
 });
+
+// Chromium may retarget an adjacent tap to a control and rewrite click coordinates.
+// Keep native keyboard and mouse activation. Check the original touch endpoints.
+for (const button of Array.from(document.querySelectorAll<HTMLButtonElement>(
+  '.hud-header button, .nav-dock button',
+))) {
+  let start: Touch | undefined;
+  button.addEventListener('touchstart', (event) => {
+    start = event.touches.length === 1 ? event.touches[0] : undefined;
+  });
+  button.addEventListener('touchcancel', () => {
+    start = undefined;
+  });
+  button.addEventListener(
+    'touchend',
+    (event) => {
+      const from = start;
+      start = undefined;
+      if (!from || !event.cancelable) return;
+      const to = Array.from(event.changedTouches).find(
+        (touch) => touch.identifier === from.identifier,
+      );
+      if (!to) return;
+      const rect = button.getBoundingClientRect();
+      const inside = (touch: Touch) =>
+        touch.clientX >= rect.left &&
+        touch.clientX < rect.right &&
+        touch.clientY >= rect.top &&
+        touch.clientY < rect.bottom;
+      if (!inside(from) || !inside(to)) event.preventDefault();
+    },
+    { passive: false },
+  );
+}

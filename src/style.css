@@ -1335,3 +1335,42 @@ input[type="range"].range-slider::-webkit-slider-thumb:hover {
     filter: blur(0);
   }
 }
+/* Let the cockpit wrap before status and sound controls leave the viewport. */
+.hud-header,
+.header-controls {
+  flex-wrap: wrap;
+  row-gap: 0.5rem;
+}
+.header-controls {
+  max-width: 100%;
+  justify-content: space-between;
+}
+.mini-status-card {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 36rem) {
+  .hud-header {
+    padding-inline: 1rem;
+  }
+  .header-controls {
+    width: 100%;
+  }
+  .mini-status-card {
+    gap: 0.3rem;
+    padding-inline: 0.45rem;
+  }
+}
+@media (max-width: 26rem) {
+  .tab-button {
+    min-width: 0;
+    padding-inline: 0.125rem;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 24rem) {
+  .nav-dock-container {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
