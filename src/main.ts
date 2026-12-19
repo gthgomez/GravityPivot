@@ -704,9 +704,11 @@ window.addEventListener('DOMContentLoaded', () => {
 
 // Chromium may retarget an adjacent tap to a control and rewrite click coordinates.
 // Keep native keyboard and mouse activation. Check the original touch endpoints.
-for (const button of Array.from(document.querySelectorAll<HTMLButtonElement>(
-  '.hud-header button, .nav-dock button',
-))) {
+for (const button of Array.from(
+  document.querySelectorAll<HTMLButtonElement>(
+    '.hud-header button, .nav-dock button',
+  ),
+)) {
   let start: Touch | undefined;
   button.addEventListener('touchstart', (event) => {
     start = event.touches.length === 1 ? event.touches[0] : undefined;
