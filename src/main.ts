@@ -702,38 +702,67 @@ window.addEventListener('DOMContentLoaded', () => {
   requestAnimationFrame(gameLoop);
 });
 
-// Chromium may retarget an adjacent tap to a control and rewrite click coordinates.
-// Keep native keyboard and mouse activation. Check the original touch endpoints.
-for (const button of Array.from(
-  document.querySelectorAll<HTMLButtonElement>(
-    '.hud-header button, .nav-dock button',
-  ),
-)) {
-  let start: Touch | undefined;
-  button.addEventListener('touchstart', (event) => {
-    start = event.touches.length === 1 ? event.touches[0] : undefined;
-  });
-  button.addEventListener('touchcancel', () => {
-    start = undefined;
-  });
-  button.addEventListener(
-    'touchend',
-    (event) => {
-      const from = start;
-      start = undefined;
-      if (!from || !event.cancelable) return;
-      const to = Array.from(event.changedTouches).find(
-        (touch) => touch.identifier === from.identifier,
-      );
-      if (!to) return;
-      const rect = button.getBoundingClientRect();
-      const inside = (touch: Touch) =>
-        touch.clientX >= rect.left &&
-        touch.clientX < rect.right &&
-        touch.clientY >= rect.top &&
-        touch.clientY < rect.bottom;
-      if (!inside(from) || !inside(to)) event.preventDefault();
-    },
-    { passive: false },
-  );
-}
+// Mobile browsers can dispatch a touch to empty space and then retarget its
+// compatibility click to a nearby button. Track the original points on the
+// document, even when the button never received a touch event.
+type TapPoint = { clientX: number; clientY: number };
+let touchOrigin: Touch | undefined;
+let lastTap: { from: TapPoint; to: TapPoint; at: number } | undefined;
+document.addEventListener(
+  'touchstart',
+  (event) => {
+    lastTap = undefined;
+    touchOrigin = event.touches.length === 1 ? event.touches[0] : undefined;
+  },
+  true,
+);
+document.addEventListener(
+  'touchcancel',
+  () => {
+    touchOrigin = undefined;
+    lastTap = undefined;
+  },
+  true,
+);
+document.addEventListener(
+  'touchend',
+  (event) => {
+    const from = touchOrigin;
+    touchOrigin = undefined;
+    if (!from) return;
+    const to = Array.from(event.changedTouches).find(
+      (touch) => touch.identifier === from.identifier,
+    );
+    if (to) lastTap = { from, to, at: performance.now() };
+  },
+  true,
+);
+document.addEventListener(
+  'pointerdown',
+  (event) => {
+    if (event.pointerType !== 'touch') lastTap = undefined;
+  },
+  true,
+);
+document.addEventListener(
+  'click',
+  (event) => {
+    const tap = lastTap;
+    lastTap = undefined;
+    if (!event.detail || !tap || performance.now() - tap.at > 800) return;
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest('.hud-header button, .nav-dock button');
+    if (!button) return;
+    const box = button.getBoundingClientRect();
+    const inside = (p: TapPoint) =>
+      p.clientX >= box.left &&
+      p.clientX < box.right &&
+      p.clientY >= box.top &&
+      p.clientY < box.bottom;
+    if (!inside(tap.from) || !inside(tap.to)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  },
+  true,
+);
